@@ -1,4 +1,6 @@
-use super::dto::RegisterRequest;
+use crate::auth::validation::validate_login_password;
+
+use super::dto::{RegisterRequest,LoginRequest};
 use super::password::hash_password;
 use super::repositiory::create_user;
 use super::validation::{validate_email, validate_fullname, validate_password, validate_username};
@@ -41,4 +43,7 @@ pub async fn register_user(pool: &PgPool, payload: RegisterRequest) -> Result<Uu
     .await
     .map_err(AuthError::Database)?;
     Ok(user_id)
+}
+
+pub fn login_user(pool : &PgPool , gaylord : &LoginRequest) -> Result <String , AuthError>{
 }

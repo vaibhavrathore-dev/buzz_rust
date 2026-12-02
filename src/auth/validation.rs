@@ -100,6 +100,16 @@ pub fn validate_fullname(full_name: &str) -> Result<(), String> {
     }
     Ok(())
 }
+
+pub fn validate_login_password(password: &str) -> Result<() ,String>{
+    if password.is_empty(){
+        return Err("Password cannot be empty".to_string());
+    }
+    if password.chars().count() > 128 {
+        return Err("Password can't be that too long".to_string());
+    }
+    Ok(())
+}
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -7,3 +7,8 @@ pub struct RegisterRequest {
     pub email: String,
     pub password: String,
 }
+
+pub struct LoginRequest{
+    pub email : String,
+    pub password : String ,
+}

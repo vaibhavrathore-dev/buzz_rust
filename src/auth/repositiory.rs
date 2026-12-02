@@ -1,7 +1,14 @@
+use serde::ser::Error;
 use sqlx::{PgPool, pool};
 use uuid::Uuid;
 
-use crate::auth::password;
+#[derive(sqlx::FromRow)]
+struct LoginUser{
+    id : Uuid,
+    username : String,
+    password_hash : String,
+    status : String,
+}
 
 pub async fn create_user(
     pool: &PgPool,
@@ -20,5 +27,16 @@ pub async fn create_user(
     .bind(email)
     .bind(password_hash)
     .fetch_one(pool)
+    .await
+}
+
+pub async fn user_by_email (pool : &PgPool, email : &str  ) -> Result <Option<LoginUser>,sqlx::Error>{
+    sqlx::query_as::<_,LoginUser>(
+        "SELECT id,username,password_hash,status::text AS status
+        FROM USERS 
+        WHERE LOWER(email) = LOWER($1)",
+    )
+    .bind(email)
+    .fetch_optional(pool)
     .await
 }
