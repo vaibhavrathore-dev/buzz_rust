@@ -1,10 +1,7 @@
-use crate::auth::validation::validate_login_password;
-
 use super::dto::{RegisterRequest,LoginRequest};
 use super::password::hash_password;
 use super::repositiory::create_user;
 use super::validation::{validate_email, validate_fullname, validate_password, validate_username};
-use argon2::password_hash;
 use sqlx::PgPool;
 use tokio::task::spawn_blocking;
 use uuid::Uuid;
@@ -45,5 +42,4 @@ pub async fn register_user(pool: &PgPool, payload: RegisterRequest) -> Result<Uu
     Ok(user_id)
 }
 
-pub fn login_user(pool : &PgPool , gaylord : &LoginRequest) -> Result <String , AuthError>{
-}
+pub async fn login_user(pool:&PgPool,payload:LoginRequest) -> Result
