@@ -1,0 +1,2 @@
+fn(axum::Json<RegisterRequest>) -> impl std::future::Future<Output = (std::string::String, StatusCode)> {register}
+fn(axum::Json<RegisterRequest>) -> impl std::future::Future<Output = (std::string::String, StatusCode)> {register}: Handler<_, _>

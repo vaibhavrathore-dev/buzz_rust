@@ -101,8 +101,8 @@ pub fn validate_fullname(full_name: &str) -> Result<(), String> {
     Ok(())
 }
 
-pub fn validate_login_password(password: &str) -> Result<() ,String>{
-    if password.is_empty(){
+pub fn validate_login_password(password: &str) -> Result<(), String> {
+    if password.is_empty() {
         return Err("Password cannot be empty".to_string());
     }
     if password.chars().count() > 128 {

@@ -1,4 +1,4 @@
-        mod auth;
+mod auth;
 use auth::handlers::register;
 use axum::{Router, extract::State, routing::get, routing::post};
 use sqlx::{PgPool, query};

@@ -1,0 +1,1 @@
+fn(axum::Json<RegisterRequest>) -> impl std::future::Future<Output = {type error}> {register}: Handler<_, _>

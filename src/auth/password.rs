@@ -1,6 +1,6 @@
 use argon2::{
-    Argon2, PasswordHasher,PasswordHash,
-    password_hash::{SaltString, rand_core::OsRng,PasswordVerifier},
+    Argon2, PasswordHash, PasswordHasher,
+    password_hash::{PasswordVerifier, SaltString, rand_core::OsRng},
 };
 
 pub fn hash_password(password: &str) -> Result<String, argon2::password_hash::Error> {
@@ -11,9 +11,12 @@ pub fn hash_password(password: &str) -> Result<String, argon2::password_hash::Er
     Ok(hash)
 }
 
-pub fn compare_password(password: &str , stored_hash : &str) -> Result< bool , argon2::password_hash::Error> {
+pub fn compare_password(
+    password: &str,
+    stored_hash: &str,
+) -> Result<bool, argon2::password_hash::Error> {
     let parsed_hash = PasswordHash::new(stored_hash)?;
-    match Argon2::default().verify_password(password.as_bytes(),&parsed_hash){
+    match Argon2::default().verify_password(password.as_bytes(), &parsed_hash) {
         Ok(()) => Ok(true),
         Err(argon2::password_hash::Error::Password) => Ok(false),
         Err(error) => Err(error),
@@ -35,9 +38,7 @@ mod tests {
     fn sam() {
         let password = "BuzzGonnaBeKIller";
         let stored_hash = hash_password(password).unwrap();
-        let result = compare_password(password, &stored_hash).unwrap();
-       assert!(result);
-        
-    
+        let result = compare_password(password, &stored_hash).await.unwrap();
+        assert!(result);
     }
 }
