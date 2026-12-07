@@ -38,7 +38,7 @@ mod tests {
     fn sam() {
         let password = "BuzzGonnaBeKIller";
         let stored_hash = hash_password(password).unwrap();
-        let result = compare_password(password, &stored_hash).await.unwrap();
+        let result = compare_password(password, &stored_hash).unwrap();
         assert!(result);
     }
 }

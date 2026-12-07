@@ -5,7 +5,7 @@ use super::validation::{
     validate_email, validate_fullname, validate_login_password, validate_password,
     validate_username,
 };
-use sqlx::PgPool;
+use sqlx::{Error, PgPool};
 use std::option;
 use tokio::task::spawn_blocking;
 
@@ -55,25 +55,36 @@ pub async fn register_user(pool: &PgPool, payload: RegisterRequest) -> Result<Uu
 
 pub async fn login_user(
     pool: PgPool,
-    payload: &LoginRequest,
+    payload: LoginRequest,
 ) -> Result<Option<LoginResponse>, AuthError> {
     validate_email(&payload.email).map_err(AuthError::Validation)?;
     validate_login_password(&payload.password).map_err(AuthError::Validation)?;
-    let user = user_by_email(&pool, &payload.email)
+    let user = user_by_email(&pool, &payload)
         .await
         .map_err(AuthError::Database)?
         .ok_or(AuthError::InvalidCredentials)?;
-    let verify = spawn_blocking(move || compare_password(payload.password, user.password_hash))
+    let verify = spawn_blocking(move || compare_password(&payload.password, &user.password_hash))
         .await
-        .map_err(AuthError::Task)
-        .map_err(AuthError::Hashing);
-    if verify{
-        LoginResponse{
-            id : user.id,
-            username : user.username,
+        .map_err(AuthError::Task)?
+        .map_err(AuthError::Hashing)?;
+     fn check_status(status : &str) -> bool{
+        if status=="ACTIVE"{
+            return true
         }
-    else{
-        println!("Found some error");
-    }
+        else{
+            return false
+        }
+      }
+        
+    
+    let login = LoginResponse {
+        id: user.id,
+        username: user.username,
+    };
+    let check = check_status(&user.status);
+    if verify == true && check==true{
+        Ok(Some(login))
+    } else {
+        Err(AuthError::InvalidCredentials)
     }
 }

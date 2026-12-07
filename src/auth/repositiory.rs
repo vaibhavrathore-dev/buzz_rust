@@ -1,13 +1,13 @@
 use super::dto::LoginRequest;
-use sqlx::{PgPool, pool};
+use sqlx::PgPool;
 use uuid::Uuid;
 
 #[derive(sqlx::FromRow)]
 pub struct LoginUser {
-    id: Uuid,
-    username: String,
-    password_hash: String,
-    status: String,
+    pub id: Uuid,
+    pub username: String,
+    pub password_hash: String,
+    pub status: String,
 }
 
 pub async fn create_user(
