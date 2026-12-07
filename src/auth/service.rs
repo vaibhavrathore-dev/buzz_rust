@@ -1,12 +1,11 @@
 use super::dto::{LoginRequest, RegisterRequest};
 use super::password::{compare_password, hash_password};
-use super::repositiory::{LoginUser, create_user, user_by_email};
+use super::repositiory::{create_user, user_by_email};
 use super::validation::{
     validate_email, validate_fullname, validate_login_password, validate_password,
     validate_username,
 };
-use sqlx::{Error, PgPool};
-use std::option;
+use sqlx::PgPool;
 use tokio::task::spawn_blocking;
 
 use uuid::Uuid;
@@ -53,13 +52,10 @@ pub async fn register_user(pool: &PgPool, payload: RegisterRequest) -> Result<Uu
     Ok(user_id)
 }
 
-pub async fn login_user(
-    pool: PgPool,
-    payload: LoginRequest,
-) -> Result<Option<LoginResponse>, AuthError> {
+pub async fn login_user(pool: &PgPool, payload: LoginRequest) -> Result<LoginResponse, AuthError> {
     validate_email(&payload.email).map_err(AuthError::Validation)?;
     validate_login_password(&payload.password).map_err(AuthError::Validation)?;
-    let user = user_by_email(&pool, &payload)
+    let user = user_by_email(&pool, &payload.email)
         .await
         .map_err(AuthError::Database)?
         .ok_or(AuthError::InvalidCredentials)?;
@@ -67,23 +63,21 @@ pub async fn login_user(
         .await
         .map_err(AuthError::Task)?
         .map_err(AuthError::Hashing)?;
-     fn check_status(status : &str) -> bool{
-        if status=="ACTIVE"{
-            return true
+    fn check_status(status: &str) -> bool {
+        if status == "ACTIVE" {
+            return true;
+        } else {
+            return false;
         }
-        else{
-            return false
-        }
-      }
-        
-    
+    }
+
+    let check = check_status(&user.status);
     let login = LoginResponse {
         id: user.id,
         username: user.username,
     };
-    let check = check_status(&user.status);
-    if verify == true && check==true{
-        Ok(Some(login))
+    if verify == true && check == true {
+        Ok(login)
     } else {
         Err(AuthError::InvalidCredentials)
     }

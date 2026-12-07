@@ -8,6 +8,7 @@ pub struct RegisterRequest {
     pub password: String,
 }
 
+#[derive(Deserialize)]
 pub struct LoginRequest {
     pub email: String,
     pub password: String,

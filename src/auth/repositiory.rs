@@ -1,4 +1,3 @@
-use super::dto::LoginRequest;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -30,16 +29,13 @@ pub async fn create_user(
     .await
 }
 
-pub async fn user_by_email(
-    pool: &PgPool,
-    payload: &LoginRequest,
-) -> Result<Option<LoginUser>, sqlx::Error> {
+pub async fn user_by_email(pool: &PgPool, email: &str) -> Result<Option<LoginUser>, sqlx::Error> {
     sqlx::query_as::<_, LoginUser>(
         "SELECT id,username,password_hash,status::text AS status
         FROM USERS
         WHERE LOWER(email) = LOWER($1)",
     )
-    .bind(&payload.email)
+    .bind(&email)
     .fetch_optional(pool)
     .await
 }

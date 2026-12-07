@@ -1,5 +1,5 @@
-use super::dto::RegisterRequest;
-use super::service::{AuthError, register_user};
+use super::dto::{LoginRequest, RegisterRequest};
+use super::service::{AuthError, LoginResponse, login_user, register_user};
 use axum::{Json, extract::State, http::StatusCode};
 use sqlx::PgPool;
 
@@ -42,5 +42,43 @@ pub async fn register(
                 "Registration failed".to_string(),
             )
         }
+        Err(AuthError::InvalidCredentials) =>(StatusCode::UNAUTHORIZED,"Just for compiling".to_string(),)
+    }
+}
+pub async fn login(
+    State(pool): State<PgPool>,
+    Json(payload): Json<LoginRequest>,
+) -> (StatusCode, String) {
+    match login_user(&pool, payload).await {
+        Ok(LoginResponse { id, username }) => (
+            StatusCode::CREATED,
+            format!("Welcome back ! {}, Your id is {}", username, id),
+        ),
+        Err(AuthError::Validation(error)) => (StatusCode::BAD_REQUEST, error),
+        Err(AuthError::Database(error)) => {
+            tracing::error!("Database error during registration: {}", error);
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Login failed due to database error".to_string(),
+            )
+        }
+        Err(AuthError::Hashing(error)) => {
+            tracing::error!("Login failed : {}", error);
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Login failed due to hashing error".to_string(),
+            )
+        }
+        Err(AuthError::Task(error)) => {
+            tracing::error!("Login failed: {}", error);
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Login failed due to Tasking error".to_string(),
+            )
+        }
+        Err(AuthError::InvalidCredentials) => (
+            StatusCode :: UNAUTHORIZED,
+            "Invalid email or password".to_string(),
+        )
     }
 }

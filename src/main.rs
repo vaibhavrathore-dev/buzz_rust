@@ -1,7 +1,7 @@
 mod auth;
-use auth::handlers::register;
+use auth::handlers::{register,login};
 use axum::{Router, extract::State, routing::get, routing::post};
-use sqlx::{PgPool, query};
+use sqlx::{PgPool};
 async fn hello() -> &'static str {
     "Hello Friend"
 }
@@ -25,9 +25,11 @@ async fn main() {
         .route("/", get(hello))
         .route("/health", get(health))
         .route("/register", post(register))
+        .route("/login",post(login))
         .with_state(pool);
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
         .await
         .unwrap();
     axum::serve(listener, app).await.unwrap();
+
 }
