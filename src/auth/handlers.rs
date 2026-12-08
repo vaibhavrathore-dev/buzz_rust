@@ -42,7 +42,9 @@ pub async fn register(
                 "Registration failed".to_string(),
             )
         }
-        Err(AuthError::InvalidCredentials) =>(StatusCode::UNAUTHORIZED,"Just for compiling".to_string(),)
+        Err(AuthError::InvalidCredentials) => {
+            (StatusCode::UNAUTHORIZED, "Just for compiling".to_string())
+        }
     }
 }
 pub async fn login(
@@ -77,8 +79,8 @@ pub async fn login(
             )
         }
         Err(AuthError::InvalidCredentials) => (
-            StatusCode :: UNAUTHORIZED,
+            StatusCode::UNAUTHORIZED,
             "Invalid email or password".to_string(),
-        )
+        ),
     }
 }
