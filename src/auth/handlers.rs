@@ -45,6 +45,10 @@ pub async fn register(
         Err(AuthError::InvalidCredentials) => {
             (StatusCode::UNAUTHORIZED, "Just for compiling".to_string())
         }
+        Err(AuthError::TokenError(error)) => {
+            tracing::error!("Hashing failed:{}", error);
+            (StatusCode::UNAUTHORIZED, "Just for compiling".to_string())
+        }
     }
 }
 pub async fn login(
@@ -52,9 +56,16 @@ pub async fn login(
     Json(payload): Json<LoginRequest>,
 ) -> (StatusCode, String) {
     match login_user(&pool, payload).await {
-        Ok(LoginResponse { id, username }) => (
+        Ok(LoginResponse {
+            id,
+            username,
+            token,
+        }) => (
             StatusCode::CREATED,
-            format!("Welcome back ! {}, Your id is {}", username, id),
+            format!(
+                "Welcome back ! {}, Your id is {} , Your token is {}",
+                username, id, token
+            ),
         ),
         Err(AuthError::Validation(error)) => (StatusCode::BAD_REQUEST, error),
         Err(AuthError::Database(error)) => {
@@ -82,5 +93,12 @@ pub async fn login(
             StatusCode::UNAUTHORIZED,
             "Invalid email or password".to_string(),
         ),
+        Err(AuthError::TokenError(error)) => {
+            tracing::error!("Problem during hashing token:{}", error);
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Loginfailed due to hashing error".to_string(),
+            )
+        }
     }
 }

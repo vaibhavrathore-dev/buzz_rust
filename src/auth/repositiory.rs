@@ -1,3 +1,4 @@
+use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -38,4 +39,22 @@ pub async fn user_by_email(pool: &PgPool, email: &str) -> Result<Option<LoginUse
     .bind(&email)
     .fetch_optional(pool)
     .await
+}
+
+pub async fn create_session(
+    pool: &PgPool,
+    user_id: Uuid,
+    token_hash: &[u8],
+    expires_at: DateTime<Utc>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO sessions (user_id,token_hash,expires_at)
+        VALUES ($1,$2,$3)",
+    )
+    .bind(user_id)
+    .bind(token_hash)
+    .bind(expires_at)
+    .execute(pool)
+    .await;
+    Ok(())
 }

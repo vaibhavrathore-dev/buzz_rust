@@ -1,10 +1,12 @@
 use super::dto::{LoginRequest, RegisterRequest};
 use super::password::{compare_password, hash_password};
-use super::repositiory::{create_user, user_by_email};
+use super::repositiory::{create_session, create_user, user_by_email};
+use super::session::{generate_token, hash_token};
 use super::validation::{
     validate_email, validate_fullname, validate_login_password, validate_password,
     validate_username,
 };
+use chrono::{Duration, Utc};
 use sqlx::PgPool;
 use tokio::task::spawn_blocking;
 
@@ -16,12 +18,14 @@ pub enum AuthError {
     Hashing(argon2::password_hash::Error),
     Database(sqlx::Error),
     Task(tokio::task::JoinError),
+    TokenError(getrandom::Error),
     InvalidCredentials,
 }
 
 pub struct LoginResponse {
     pub id: Uuid,
     pub username: String,
+    pub token: String,
 }
 
 pub fn validate_all(payload: &RegisterRequest) -> Result<(), String> {
@@ -64,19 +68,24 @@ pub async fn login_user(pool: &PgPool, payload: LoginRequest) -> Result<LoginRes
         .map_err(AuthError::Task)?
         .map_err(AuthError::Hashing)?;
     fn check_status(status: &str) -> bool {
-        if status == "ACTIVE" {
-            return true;
-        } else {
-            return false;
-        }
+        status == "ACTIVE"
     }
-
-    let check = check_status(&user.status);
-    let login = LoginResponse {
-        id: user.id,
-        username: user.username,
-    };
-    if verify == true && check == true {
+    if !verify {
+        return Err(AuthError::InvalidCredentials);
+    }
+    if verify && check_status(&user.status) {
+        let token = generate_token().map_err(AuthError::TokenError)?;
+        let token_hash = hash_token(&token);
+        let now = Utc::now();
+        let expires_at = now + Duration::hours(24);
+        create_session(pool, user.id, &token_hash, expires_at)
+            .await
+            .map_err(AuthError::Database)?;
+        let login = LoginResponse {
+            id: user.id,
+            username: user.username,
+            token: token,
+        };
         Ok(login)
     } else {
         Err(AuthError::InvalidCredentials)
