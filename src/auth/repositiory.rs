@@ -97,3 +97,11 @@ pub async fn me(pool: &PgPool, id: Uuid) -> Result<Option<UserProfile>, sqlx::Er
         .fetch_optional(pool)
         .await
 }
+
+pub async fn logout(pool: &PgPool, id: Uuid) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE sessions SET revoked_at = NOW() WHERE id = $1 AND revoked_at is NULL")
+        .bind(id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}

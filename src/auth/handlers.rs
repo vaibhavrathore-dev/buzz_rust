@@ -1,7 +1,5 @@
-use crate::auth::session;
-
 use super::dto::{LoginRequest, RegisterRequest};
-use super::repositiory::{AuthenticatedSession, UserProfile, me};
+use super::repositiory::{AuthenticatedSession, UserProfile, logout, me};
 use super::service::{AuthError, LoginResponse, login_user, register_user};
 use axum::{
     Json,
@@ -119,4 +117,14 @@ pub async fn me_by_id(
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let profile = user.ok_or(StatusCode::UNAUTHORIZED)?;
     Ok(Json(profile))
+}
+
+pub async fn log_out(
+    State(pool): State<PgPool>,
+    Extension(session): Extension<AuthenticatedSession>,
+) -> Result<String, StatusCode> {
+    logout(&pool, session.id)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    Ok("Logout successful".to_string())
 }
