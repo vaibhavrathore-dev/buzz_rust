@@ -1,6 +1,13 @@
+use crate::auth::session;
+
 use super::dto::{LoginRequest, RegisterRequest};
+use super::repositiory::{AuthenticatedSession, UserProfile, me};
 use super::service::{AuthError, LoginResponse, login_user, register_user};
-use axum::{Json, extract::State, http::StatusCode};
+use axum::{
+    Json,
+    extract::{Extension, State},
+    http::StatusCode,
+};
 use sqlx::PgPool;
 
 pub async fn register(
@@ -101,4 +108,15 @@ pub async fn login(
             )
         }
     }
+}
+
+pub async fn me_by_id(
+    State(pool): State<PgPool>,
+    Extension(session): Extension<AuthenticatedSession>,
+) -> Result<Json<UserProfile>, StatusCode> {
+    let user = me(&pool, session.user_id)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let profile = user.ok_or(StatusCode::UNAUTHORIZED)?;
+    Ok(Json(profile))
 }

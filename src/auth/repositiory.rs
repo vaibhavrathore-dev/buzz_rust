@@ -16,7 +16,7 @@ pub struct AuthenticatedSession {
     pub user_id: Uuid,
 }
 
-#[derive(sqlx::FromRow)]
+#[derive(sqlx::FromRow, serde::Serialize)]
 pub struct UserProfile {
     pub id: Uuid,
     pub username: String,
@@ -91,9 +91,9 @@ pub async fn check_session(
     .await
 }
 
-pub async fn me(pool: &PgPool, email: &str) -> Result<Option<UserProfile>, sqlx::Error> {
-    sqlx::query_as::<_, UserProfile>("SELECT id ,username ,email FROM users WHERE email = $1")
-        .bind(email)
+pub async fn me(pool: &PgPool, id: Uuid) -> Result<Option<UserProfile>, sqlx::Error> {
+    sqlx::query_as::<_, UserProfile>("SELECT id ,username ,email FROM users WHERE id = $1")
+        .bind(id)
         .fetch_optional(pool)
         .await
 }
