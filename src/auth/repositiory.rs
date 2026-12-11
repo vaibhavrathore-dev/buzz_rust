@@ -3,11 +3,22 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 #[derive(sqlx::FromRow)]
+
 pub struct LoginUser {
     pub id: Uuid,
     pub username: String,
     pub password_hash: String,
     pub status: String,
+}
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct AuthenticatedSession {
+    pub id: Uuid,
+    pub user_id: Uuid,
+}
+
+#[derive(sqlx::FromRow)]
+pub struct UserProfile{
+    
 }
 
 pub async fn create_user(
@@ -36,7 +47,7 @@ pub async fn user_by_email(pool: &PgPool, email: &str) -> Result<Option<LoginUse
         FROM USERS
         WHERE LOWER(email) = LOWER($1)",
     )
-    .bind(&email)
+    .bind(email)
     .fetch_optional(pool)
     .await
 }
@@ -55,6 +66,25 @@ pub async fn create_session(
     .bind(token_hash)
     .bind(expires_at)
     .execute(pool)
-    .await;
+    .await?;
     Ok(())
+}
+
+pub async fn check_session(
+    pool: &PgPool,
+    token_hash: &[u8],
+) -> Result<Option<AuthenticatedSession>, sqlx::Error> {
+    sqlx::query_as::<_, AuthenticatedSession>(
+        "SELECT s.id, s.user_id
+        FROM sessions AS s
+        INNER JOIN users AS u
+            ON s.user_id = u.id
+        WHERE s.token_hash = $1
+          AND s.expires_at > NOW()
+          AND s.revoked_at IS NULL
+          AND u.status = 'ACTIVE'",
+    )
+    .bind(token_hash)
+    .fetch_optional(pool)
+    .await
 }

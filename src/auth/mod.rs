@@ -1,5 +1,6 @@
 pub mod dto;
 pub mod handlers;
+pub mod middleware;
 mod password;
 mod repositiory;
 pub mod service;
