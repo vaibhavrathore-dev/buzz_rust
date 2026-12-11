@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use sqlx::PgPool;
+use sqlx::{PgPool, query_as};
 use uuid::Uuid;
 
 #[derive(sqlx::FromRow)]
@@ -17,8 +17,10 @@ pub struct AuthenticatedSession {
 }
 
 #[derive(sqlx::FromRow)]
-pub struct UserProfile{
-    
+pub struct UserProfile {
+    pub id: Uuid,
+    pub username: String,
+    pub email: String,
 }
 
 pub async fn create_user(
@@ -87,4 +89,11 @@ pub async fn check_session(
     .bind(token_hash)
     .fetch_optional(pool)
     .await
+}
+
+pub async fn me(pool: &PgPool, email: &str) -> Result<Option<UserProfile>, sqlx::Error> {
+    sqlx::query_as::<_, UserProfile>("SELECT id ,username ,email FROM users WHERE email = $1")
+        .bind(email)
+        .fetch_optional(pool)
+        .await
 }
