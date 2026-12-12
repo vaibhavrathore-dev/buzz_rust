@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use sqlx::{PgPool, query_as};
+use sqlx::PgPool;
 use uuid::Uuid;
 
 #[derive(sqlx::FromRow)]
