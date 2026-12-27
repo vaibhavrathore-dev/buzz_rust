@@ -29,16 +29,18 @@ pub async fn create_user(
     full_name: &str,
     email: &str,
     password_hash: &str,
+    role: &str,
 ) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar::<_, Uuid>(
-        "INSERT INTO users (username,full_name,email,password_hash)
-            VALUES ($1,$2,$3,$4)
+        "INSERT INTO users (username,full_name,email,password_hash,role)
+            VALUES ($1,$2,$3,$4,$5::user_role)
         RETURNING id",
     )
     .bind(username)
     .bind(full_name)
     .bind(email)
     .bind(password_hash)
+    .bind(role)
     .fetch_one(pool)
     .await
 }

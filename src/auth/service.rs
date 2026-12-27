@@ -50,6 +50,7 @@ pub async fn register_user(pool: &PgPool, payload: RegisterRequest) -> Result<Uu
         &payload.full_name,
         &payload.email,
         &password_hash,
+        &payload.role,
     )
     .await
     .map_err(AuthError::Database)?;
