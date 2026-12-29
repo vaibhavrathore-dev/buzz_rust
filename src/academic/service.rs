@@ -1,5 +1,8 @@
-use super::dto::{DepartmentInput,ProgramsInput};
-use super::repository::{College, Departments, Programs,get_programs,colleges, get_departments};
+use super::dto::{DepartmentInput, ProgramsInput, Sectionsid, StudentInput};
+use super::repository::{
+    College, Departments, Programs, SectionID, colleges, get_departments, get_programs,
+    get_sections, student_enrollment,
+};
 use sqlx::PgPool;
 
 #[derive(serde::Serialize)]
@@ -19,12 +22,24 @@ pub struct DepartmentsResponse {
 }
 
 #[derive(serde::Serialize)]
-pub struct ProgramsResponse{
-    pub id : i32,
-    pub program_name : String,
-    pub abbreviation : String,
-    pub total_duration_months : i16,
-    pub total_semesters : i16,
+pub struct ProgramsResponse {
+    pub id: i32,
+    pub program_name: String,
+    pub abbreviation: String,
+    pub total_duration_months: i16,
+    pub total_semesters: i16,
+}
+
+#[derive(serde::Serialize)]
+pub struct StudentResponse {
+    pub result: String,
+    pub enrollment_id: Option<i32>,
+}
+
+#[derive(serde::Serialize)]
+pub struct Sections {
+    pub section_id: i32,
+    pub section_name: String,
 }
 
 #[derive(Debug)]
@@ -67,18 +82,60 @@ pub async fn service_departments(
 }
 
 pub async fn service_programs(
-    pool : &PgPool,
+    pool: &PgPool,
     payload: &ProgramsInput,
-) -> Result<Vec<ProgramsResponse>,AcademicError>{
-    let programs = get_programs(pool, payload.cd_id).
-        await.
-        map_err(AcademicError::Database)?;
-    let result = programs.into_iter().map(|p| ProgramsResponse{
-        id : p.id,
-        program_name : p.program_name,
-        abbreviation : p.abbreviation,
-        total_duration_months:p.total_duration_months,
-        total_semesters:p.total_semesters,
-    }).collect::<Vec<ProgramsResponse>>();
+) -> Result<Vec<ProgramsResponse>, AcademicError> {
+    let programs = get_programs(pool, payload.cd_id)
+        .await
+        .map_err(AcademicError::Database)?;
+    let result = programs
+        .into_iter()
+        .map(|p| ProgramsResponse {
+            id: p.id,
+            program_name: p.program_name,
+            abbreviation: p.abbreviation,
+            total_duration_months: p.total_duration_months,
+            total_semesters: p.total_semesters,
+        })
+        .collect::<Vec<ProgramsResponse>>();
+    Ok(result)
+}
+
+pub async fn service_enrollments(
+    pool: &PgPool,
+    payload: StudentInput,
+) -> Result<StudentResponse, AcademicError> {
+    let profile = student_enrollment(
+        pool,
+        payload.student_id,
+        payload.program_id,
+        payload.college_d_id,
+        payload.batch_year,
+        payload.uni_roll_no,
+        payload.college_roll_no,
+    )
+    .await
+    .map_err(AcademicError::Database)?;
+    let result = StudentResponse {
+        result: profile.result,
+        enrollment_id: profile.enrollment_id,
+    };
+    Ok(result)
+}
+
+pub async fn service_sections(
+    pool: &PgPool,
+    payload: &Sectionsid,
+) -> Result<Vec<Sections>, AcademicError> {
+    let sections = get_sections(pool, payload.enrollment_id, payload.semester)
+        .await
+        .map_err(AcademicError::Database)?;
+    let result = sections
+        .into_iter()
+        .map(|s| Sections {
+            section_id: s.id,
+            section_name: s.sections,
+        })
+        .collect::<Vec<Sections>>();
     Ok(result)
 }
