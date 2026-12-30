@@ -1,0 +1,409 @@
+.auth {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 100svh;
+  padding: 22px;
+  background: white;
+}
+.formSide {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 7%;
+}
+.auth form {
+  width: min(100%, 408px);
+  margin: auto;
+  padding: 48px 0;
+}
+.auth aside {
+  border-radius: 30px;
+  background:
+    linear-gradient(#ffeed9 30%, transparent 70%),
+    var(--art) center bottom/auto 67% no-repeat,
+    #fff5e8;
+  padding: 12vh 10%;
+}
+.auth aside h2 {
+  font-size: clamp(40px, 4.35vw, 72px);
+}
+.auth h1,
+.workspace h1 {
+  font-size: clamp(30px, 3vw, 46px);
+  margin-bottom: 14px;
+}
+.auth p,
+.workspace p {
+  font-size: 15px;
+  margin: 12px 0;
+}
+form a,
+.textLink {
+  color: #b34200;
+  font-weight: 750;
+}
+label {
+  display: block;
+  margin-top: 20px;
+  font-weight: 700;
+  font-size: 14px;
+}
+input,
+select {
+  display: block;
+  border-radius: 13px;
+  border: 1px solid #dad7d0;
+  width: 100%;
+  margin-top: 8px;
+  height: 51px;
+  font-size: 16px;
+  padding: 0 15px;
+  font-weight: 500;
+  background: #fff;
+}
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #e85b00;
+  box-shadow: 0 0 0 4px #ff730f20;
+}
+input[name="password"] {
+  padding-right: 55px;
+}
+.eye {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 51px;
+  color: #62605f;
+}
+.eye svg {
+  width: 20px;
+}
+form .btn,
+.panel .btn {
+  margin: 26px 0 8px;
+  height: 50px;
+}
+.error,
+.success {
+  background: #fff1ec;
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: #a32e0b;
+}
+.success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #edf9f1;
+  color: #12623e;
+  font-weight: 650;
+  font-size: 14px;
+}
+.success svg {
+  flex: none;
+}
+.workspace {
+  background: #f7f6f2;
+  min-height: 100svh;
+  overflow-wrap: anywhere;
+}
+.workspaceBar,
+.appBody {
+  padding: 0 6%;
+  display: flex;
+  justify-content: space-between;
+}
+.workspaceBar {
+  height: 84px;
+  align-items: center;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+details {
+  position: relative;
+}
+summary,
+.back,
+.workspace nav a {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 650;
+  font-size: 14px;
+}
+summary strong {
+  background: #262525;
+  color: #ffae61;
+  border-radius: 50%;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+}
+.popover {
+  position: absolute;
+  z-index: 3;
+  top: 55px;
+  right: 0;
+  padding: 22px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  width: min(284px, 87vw);
+  box-shadow: 0 10px 36px #23110017;
+  animation: drop 0.2s;
+}
+.popover p {
+  margin-top: 2px;
+}
+.popover button {
+  border-top: 1px solid var(--line);
+  width: 100%;
+  padding-top: 15px;
+}
+.appBody {
+  max-width: 1520px;
+  margin: auto;
+  padding-block: 54px;
+  gap: 6%;
+}
+.workspace nav {
+  flex: 0 0 180px;
+}
+.workspace nav a {
+  border-radius: 14px;
+  padding: 15px;
+  margin-bottom: 6px;
+  color: #625f59;
+}
+.workspace nav a.active {
+  color: #a63d00;
+  background: #ffead9;
+}
+.workspace nav svg,
+.back svg {
+  width: 19px;
+}
+.desk {
+  max-width: 960px;
+  flex: 1;
+  min-width: 0;
+  margin: auto;
+}
+.panel,
+dialog {
+  background: white;
+  border-radius: 23px;
+  border: 1px solid var(--line);
+  padding: clamp(22px, 3vw, 40px);
+  box-shadow: 0 4px 15px #2c130204;
+}
+.welcome {
+  padding: 35px;
+  border-radius: 24px;
+  background:
+    linear-gradient(90deg, #ffe7d0 30%, #fff4e421),
+    var(--art) right center/auto 174% no-repeat,
+    #ffe7d0;
+  margin-bottom: 24px;
+}
+.welcome h1 {
+  max-width: 70%;
+}
+.workspace h3 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.badge,
+.modules small {
+  font-size: 12px;
+  font-weight: 750;
+  color: #87501b;
+  background: #fff4e8;
+  border-radius: 50px;
+  padding: 6px 12px;
+}
+.modules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 22px;
+}
+.modules article {
+  padding: 25px;
+}
+.modules svg {
+  margin-bottom: 24px;
+  color: #b24400;
+}
+.modules p {
+  min-height: 54px;
+}
+.modules small {
+  background: #f6f5f2;
+  color: #656159;
+}
+.wizard {
+  margin: auto;
+  max-width: 650px;
+}
+.wizard h1 {
+  font-size: clamp(27px, 3vw, 36px);
+}
+.progress {
+  margin: 20px 0 34px;
+  background: #f4efe8;
+}
+.progress,
+.progress div {
+  height: 5px;
+  border-radius: 5px;
+}
+.progress div {
+  background: var(--orange);
+  transform-origin: left;
+}
+.options {
+  margin-block: 18px;
+  max-height: 43svh;
+  overflow: auto;
+  padding: 5px;
+  display: grid;
+  gap: 10px;
+}
+.options button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  padding: 17px;
+  font-weight: 700;
+}
+.options button:hover,
+.options [aria-pressed="true"] {
+  background: #fff7ee;
+  border-color: #fa7a2b;
+}
+.options small {
+  display: block;
+  color: #63605b;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.options svg {
+  flex: none;
+  width: 20px;
+  color: #ce5000;
+}
+.options svg:last-child {
+  margin-left: auto;
+}
+dialog {
+  margin: auto;
+  width: min(92%, 560px);
+  color: var(--ink);
+}
+dialog[open] {
+  animation: drop 0.23s;
+}
+dialog::backdrop {
+  background: #1e181377;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+dialog .btn {
+  margin: 0 !important;
+}
+dl {
+  margin: 22px 0;
+}
+dl div {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+dt {
+  color: var(--muted);
+}
+dd {
+  text-align: right;
+  font-weight: 700;
+  max-width: 60%;
+}
+@media (max-width: 950px) {
+  .auth {
+    display: block;
+  }
+  .auth aside {
+    display: none;
+  }
+  .formSide {
+    min-height: 92svh;
+    padding: 4px;
+  }
+  .appBody {
+    display: block;
+    padding-top: 14px;
+  }
+  .workspace nav {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 18px;
+  }
+  .workspace nav a {
+    padding: 12px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  .modules {
+    grid-template-columns: 1fr;
+  }
+  .modules p {
+    min-height: 0;
+  }
+  .welcome {
+    padding: 24px;
+    background-size: cover;
+  }
+  .welcome p {
+    background: #ffe7d0dd;
+    width: fit-content;
+  }
+  .appBody {
+    padding-inline: 4%;
+  }
+  .panel .btn {
+    white-space: normal;
+    height: auto;
+    min-height: 50px;
+    padding: 12px 18px;
+  }
+  .options button {
+    font-size: 14px;
+    padding: 12px;
+    gap: 8px;
+  }
+  dl div {
+    flex-direction: column;
+    gap: 3px;
+  }
+  dd {
+    text-align: left;
+    max-width: none;
+  }
+}

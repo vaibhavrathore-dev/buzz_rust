@@ -1,4 +1,5 @@
 use sqlx::PgPool;
+use rust_decimal::Decimal;
 use uuid::Uuid;
 
 #[derive(sqlx::FromRow)]
@@ -36,6 +37,39 @@ pub struct StudentEnroll {
 pub struct SectionID {
     pub id: i32,
     pub sections: String,
+}
+
+#[derive(sqlx::FromRow)]
+pub struct SectionMembership{
+    pub id : i32,
+    pub section_id : i32,
+}
+
+#[derive(sqlx::FromRow)]
+pub struct AcademicProfiles{
+    pub id : i32,
+    pub full_name : String,
+    pub college_name : String,
+    pub department_name : String,
+    pub program_name : String,
+    pub batch_year : i16,
+    pub semester : i16,
+    pub section : String,
+    pub academic_term : String,
+    pub uni_roll_no : String,
+    pub college_roll_no : String,
+    
+}
+
+#[derive(sqlx::FromRow)]
+pub struct Subjects{
+    pub subject_name: String,
+    pub abbreviation: String,
+    pub subject_code: String,
+    pub credits: Decimal,
+    pub subject_type: String,
+    pub internal_marks: i16,
+    pub external_marks: i16,
 }
 
 pub async fn colleges(pool: &PgPool) -> Result<Vec<College>, sqlx::Error> {
@@ -134,4 +168,43 @@ pub async fn get_sections(
     .fetch_all(pool)
     .await?;
     Ok(sections)
+}
+
+pub async fn get_memeberid(
+    pool : &PgPool,
+    enrollment_id : i32,
+    section_id : i32,
+) -> Result<SectionMembership,sqlx::Error>{
+    let membership = sqlx::query_as::<_,SectionMembership>(
+        "INSERT INTO sections_memberships(student_enrollment_id ,
+        section_id) VALUES ($1,$2) RETURNING id , section_id"
+    )
+    .bind(enrollment_id)
+    .bind(section_id)
+    .fetch_one(pool)
+    .await?;
+    Ok(membership)
+}
+
+
+
+pub async fn get_academics(
+    pool : &PgPool,
+    enrollment_id : i32,
+) -> Result<AcademicProfiles,sqlx::Error>{
+    let profile = sqlx::query_as::<_,AcademicProfiles>(
+        "SELECT se.id, u.full_name,c.name AS college_name
+        ,d.name AS department_name ,p.program_name,se.batch_year,sm.semester_number AS semester ,secc.sections AS section ,ac.term_name AS academic_term
+        ,se.uni_roll_no,se.college_roll_no
+        FROM student_enrollments se JOIN colleges c ON se.college_id = c.id JOIN curricula cu ON se.curriculum_id= cu.id JOIN programs p ON  cu.program_id = p.id
+        JOIN college_departments cd ON p.college_d_id = cd.id JOIN departments d ON cd.department_id=d.id JOIN sections_memberships sec ON se.id = sec.student_enrollment_id
+         JOIN sections secc ON sec.section_id=secc.id JOIN users u ON se.student_id = u.id JOIN academic_terms ac
+        ON secc.academic_term_id = ac.id JOIN semesters sm ON secc.semester_id = sm.id 
+        WHERE se.id = $1 AND sec.left_at IS NULL"
+    )
+    .bind(enrollment_id)
+    .fetch_one(pool)
+    .await?;
+    Ok(profile)
+    
 }

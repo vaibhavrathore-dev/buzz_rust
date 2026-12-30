@@ -1,9 +1,10 @@
-use super::dto::{DepartmentInput, ProgramsInput, Sectionsid, StudentInput};
+use super::dto::{DepartmentInput, ProgramsInput, Sectionsid, StudentInput,SectionMemeber};
 use super::repository::{
-    College, Departments, Programs, SectionID, colleges, get_departments, get_programs,
+    College, Departments, Programs, SectionID,SectionMembership,AcademicProfiles,get_academics, colleges, get_departments, get_programs,get_memeberid,
     get_sections, student_enrollment,
 };
 use sqlx::PgPool;
+use tower_http::cors::preflight_request_headers;
 
 #[derive(serde::Serialize)]
 pub struct CollegeResponse {
@@ -40,6 +41,29 @@ pub struct StudentResponse {
 pub struct Sections {
     pub section_id: i32,
     pub section_name: String,
+}
+
+#[derive(serde::Serialize)]
+pub struct MemberShip{
+    pub membership_id : i32,
+    pub section_id : i32,
+    pub message : String,
+}
+
+#[derive(serde::Serialize)]
+pub struct AcademicProfile{
+    pub id : i32,
+    pub student_name : String,
+    pub college_name : String,
+    pub department_name : String,
+    pub program_name : String,
+    pub batch_year : i16,
+    pub semester : i16,
+    pub section : String,
+    pub academic_term : String,
+    pub uni_roll_no : String,
+    pub college_roll_no : String,
+    
 }
 
 #[derive(Debug)]
@@ -137,5 +161,35 @@ pub async fn service_sections(
             section_name: s.sections,
         })
         .collect::<Vec<Sections>>();
+    Ok(result)
+}
+
+pub async fn service_section_membership(pool : &PgPool,payload: &SectionMemeber) -> Result<MemberShip,AcademicError>{
+    let membership = get_memeberid(pool, payload.enrollment_id, payload.section_id).await.map_err(AcademicError::Database)?;
+    let result = MemberShip{
+        membership_id : membership.id,
+        section_id : membership.section_id,
+        message : "Section joined successfully".to_string(),
+        
+    };
+    Ok(result)
+}
+
+pub async fn serive_profiles(pool : &PgPool,enrollment_id : i32) -> Result<AcademicProfile,AcademicError>{
+    let profile = get_academics(pool, enrollment_id).await.map_err(AcademicError::Database)?;
+    let result = AcademicProfile{
+        id : profile.id,
+        student_name:profile.full_name,
+        college_name:profile.college_name,
+        department_name:profile.department_name,
+        program_name:profile.program_name,
+        college_roll_no:profile.college_roll_no,
+        uni_roll_no:profile.uni_roll_no,
+        section:profile.section,
+        semester:profile.semester,
+        academic_term:profile.academic_term,
+        batch_year:profile.batch_year,
+        
+    };
     Ok(result)
 }

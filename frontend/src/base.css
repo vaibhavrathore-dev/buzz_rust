@@ -1,0 +1,161 @@
+@import "tailwindcss";
+:root {
+  --orange: #ff670d;
+  --signal: #fd8907;
+  --paper: #fffdf9;
+  --ink: #1c1c1c;
+  --line: #eae6df;
+  --muted: #626161;
+  --art: url("./assets/campus.webp");
+  font-family: "Plus Jakarta Sans Variable", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  scroll-behavior: smooth;
+  scroll-padding-top: 82px;
+}
+button,
+a,
+input,
+select {
+  transition:
+    background-color 0.2s,
+    transform 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+button,
+select {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid #bf4b00;
+  outline-offset: 4px;
+}
+button:disabled {
+  opacity: 0.58;
+  cursor: wait;
+}
+button:active,
+.btn:active {
+  transform: scale(0.97);
+}
+.wrap {
+  width: min(87%, 1320px);
+  margin: auto;
+}
+.logo {
+  display: block;
+  width: 104px;
+  aspect-ratio: 2.31;
+  overflow: hidden;
+  flex: none;
+}
+.logo img {
+  width: 137%;
+  max-width: none;
+  transform: translate(-14.4%, -30.7%);
+  filter: url(#onLight);
+}
+.btn,
+.circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #d64800;
+  color: white;
+  border-radius: 100px;
+  padding: 0 27px;
+  height: 56px;
+  font-weight: 750;
+  font-size: 15px;
+  white-space: nowrap;
+  box-shadow: 0 7px 17px #ed640b23;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  background: #bb3e00;
+  box-shadow: 0 9px 22px #ed640b36;
+}
+.btn svg {
+  transition: transform 0.2s;
+}
+.btn:hover svg {
+  transform: translateX(2px);
+}
+.secondary,
+.circle {
+  background: white;
+  color: var(--ink);
+  border: 1px solid #dedbd6;
+  box-shadow: 0 3px 5px #33220006;
+}
+.secondary:hover,
+.circle:hover {
+  background: #fff6ed;
+  border-color: var(--orange);
+}
+.circle {
+  width: 47px;
+  height: 47px;
+  padding: 0;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.055em;
+  font-weight: 775;
+  line-height: 1.12;
+}
+h2 {
+  font-size: clamp(35px, 4.2vw, 65px);
+}
+h3 {
+  font-size: clamp(25px, 2.2vw, 34px);
+}
+p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+  color: #b94700;
+  letter-spacing: 0.14em;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 23px;
+}
+.eyebrow svg {
+  color: var(--orange);
+  flex: none;
+}
+@media (max-width: 800px) {
+  .wrap {
+    width: 89%;
+  }
+  .logo {
+    width: 84px;
+  }
+  .btn {
+    padding: 0 20px;
+    height: 50px;
+    font-size: 14px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.11em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

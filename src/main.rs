@@ -1,6 +1,6 @@
 mod academic;
 mod auth;
-use academic::handlers::{go_college, go_department, go_programs, go_sections, go_students};
+use academic::handlers::{go_college, go_department, go_programs, go_sections, go_students,go_membership,go_profile};
 use auth::handlers::{log_out, login, me_by_id, register};
 use auth::middleware::auth_middleware;
 use axum::http::{HeaderValue, Method, header};
@@ -48,6 +48,8 @@ async fn main() {
         .route("/colleges/{cd_id}/programs", get(go_programs))
         .route("/enrollments", post(go_students))
         .route("/sections", get(go_sections))
+        .route("/join_section" , post(go_membership))
+        .route("/me/enrollments/{enrollment_id}",get(go_profile))
         .route_layer(middleware::from_fn_with_state(
             pool.clone(),
             auth_middleware,

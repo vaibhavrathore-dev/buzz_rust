@@ -26,3 +26,9 @@ pub struct Sectionsid {
     pub enrollment_id: i32,
     pub semester: i16,
 }
+
+#[derive(Deserialize)]
+pub struct SectionMemeber{
+    pub enrollment_id : i32,
+    pub section_id : i32,
+}

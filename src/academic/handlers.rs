@@ -1,9 +1,9 @@
-use super::dto::{DepartmentInput, ProgramsInput, Sectionsid, StudentInput};
+use super::dto::{DepartmentInput, ProgramsInput, Sectionsid, StudentInput,SectionMemeber};
 
 use super::service::{
-    AcademicError, CollegeResponse, DepartmentsResponse, ProgramsResponse, Sections,
-    StudentResponse, get_college, service_departments, service_enrollments, service_programs,
-    service_sections,
+    AcademicError, CollegeResponse, DepartmentsResponse, ProgramsResponse, Sections,MemberShip,
+    StudentResponse,AcademicProfile, get_college, service_departments, service_enrollments, service_programs,
+    service_sections,service_section_membership,serive_profiles
 };
 use axum::{
     Json,
@@ -91,6 +91,42 @@ pub async fn go_sections(
     Json(payload): Json<Sectionsid>,
 ) -> Result<Json<Vec<Sections>>, StatusCode> {
     match service_sections(&pool, &payload).await {
+        Ok(result) => Ok(Json(result)),
+        Err(AcademicError::Database(error)) => {
+            tracing::error!("Database error: {}", error);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+
+        Err(AcademicError::TaskError(error)) => {
+            tracing::error!("Task error: {}", error);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
+}
+
+pub async fn go_membership(
+    State(pool) : State<PgPool>,
+    Json(payload) : Json<SectionMemeber>,
+) -> Result<Json<MemberShip>,StatusCode>{
+    match service_section_membership(&pool, &payload).await{
+        Ok(result) => Ok(Json(result)),
+        Err(AcademicError::Database(error)) => {
+            tracing::error!("Database error: {}", error);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+
+        Err(AcademicError::TaskError(error)) => {
+            tracing::error!("Task error: {}", error);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
+}
+
+pub async fn go_profile(
+    State(pool): State<PgPool>,
+    Path(enrollment_id) : Path<i32>,
+)-> Result<Json<AcademicProfile>,StatusCode>{
+    match serive_profiles(&pool, enrollment_id).await{
         Ok(result) => Ok(Json(result)),
         Err(AcademicError::Database(error)) => {
             tracing::error!("Database error: {}", error);
