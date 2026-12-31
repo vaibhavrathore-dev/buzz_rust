@@ -1,10 +1,11 @@
 use super::dto::{DepartmentInput, ProgramsInput, Sectionsid, StudentInput,SectionMemeber};
+use rust_decimal::Decimal;
 use super::repository::{
     College, Departments, Programs, SectionID,SectionMembership,AcademicProfiles,get_academics, colleges, get_departments, get_programs,get_memeberid,
-    get_sections, student_enrollment,
+    get_sections, student_enrollment,Subjects,get_subjects,TimetableWeekly,get_timetable_weekly,get_timetable_daily,TimetableToday
 };
 use sqlx::PgPool;
-use tower_http::cors::preflight_request_headers;
+use chrono::NaiveTime;
 
 #[derive(serde::Serialize)]
 pub struct CollegeResponse {
@@ -65,6 +66,44 @@ pub struct AcademicProfile{
     pub college_roll_no : String,
     
 }
+
+#[derive(serde::Serialize)]
+pub struct SubjectsResponse{
+    pub subject_name: String,
+    pub abbreviation: String,
+    pub subject_code: String,
+    pub credits: Decimal,
+    pub subject_type: String,
+    pub internal_marks: Option<i16>,
+    pub external_marks: Option<i16>,
+}
+
+#[derive(serde::Serialize)]
+pub struct TimetableWeeklyResponse {
+    pub day_of_week: i16,
+    pub lecture_number: i64,
+   pub subject_name: String,
+     pub abbreviation: String,
+     pub subject_code: String,
+     pub start_time: NaiveTime,
+     pub end_time : NaiveTime,
+     pub room_number: String,
+     pub lecture_type: String,
+ }
+
+ #[derive(serde::Serialize)]
+ pub struct TimetableTodayResponse {
+     pub day_of_week: i16,
+     pub lecture_number: i64,
+    pub subject_name: String,
+      pub abbreviation: String,
+      pub subject_code: String,
+      pub start_time: NaiveTime,
+      pub end_time : NaiveTime,
+      pub room_number: String,
+      pub lecture_type: String,
+  }
+
 
 #[derive(Debug)]
 pub enum AcademicError {
@@ -191,5 +230,53 @@ pub async fn serive_profiles(pool : &PgPool,enrollment_id : i32) -> Result<Acade
         batch_year:profile.batch_year,
         
     };
+    Ok(result)
+}
+
+pub async fn service_subjects(pool:&PgPool,enrollment_id:i32) -> Result<Vec<SubjectsResponse>,AcademicError>{
+    let subjects = get_subjects(pool, enrollment_id).await.map_err(AcademicError::Database)?;
+    let result = subjects.into_iter().map(|sb| SubjectsResponse{
+        subject_name:sb.subject_name,
+        abbreviation:sb.abbreviation,
+        subject_code:sb.subject_code,
+        subject_type:sb.subject_types,
+        credits:sb.credits,
+        internal_marks:sb.internal_marks,
+        external_marks:sb.external_marks,
+        
+        
+    }).collect::<Vec<SubjectsResponse>>();
+    Ok(result)
+}
+
+pub async fn service_timeweekly(pool : &PgPool,enrollment_id : i32) -> Result<Vec<TimetableWeeklyResponse>,AcademicError>{
+    let timetable = get_timetable_weekly(pool, enrollment_id).await.map_err(AcademicError::Database)?;
+    let result = timetable.into_iter().map(|tm| TimetableWeeklyResponse{
+       day_of_week : tm.day_of_week,
+      lecture_number:tm.lecture_number,
+        subject_name:tm.subject_name,
+        abbreviation:tm.abbreviation,
+        subject_code:tm.subject_code,
+        lecture_type:tm.lecture_type,
+        room_number:tm.room_number,
+        start_time:tm.start_time,
+        end_time:tm.end_time,
+    }).collect::<Vec<TimetableWeeklyResponse>>();
+    Ok(result)
+}
+
+pub async fn service_timedaily(pool : &PgPool,enrollment_id : i32) -> Result<Vec<TimetableTodayResponse>,AcademicError>{
+    let timetable = get_timetable_daily(pool, enrollment_id).await.map_err(AcademicError::Database)?;
+    let result = timetable.into_iter().map(|tm| TimetableTodayResponse{
+       day_of_week : tm.day_of_week,
+      lecture_number:tm.lecture_number,
+        subject_name:tm.subject_name,
+        abbreviation:tm.abbreviation,
+        subject_code:tm.subject_code,
+        lecture_type:tm.lecture_type,
+        room_number:tm.room_number,
+        start_time:tm.start_time,
+        end_time:tm.end_time,
+    }).collect::<Vec<TimetableTodayResponse>>();
     Ok(result)
 }

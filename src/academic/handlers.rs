@@ -3,7 +3,8 @@ use super::dto::{DepartmentInput, ProgramsInput, Sectionsid, StudentInput,Sectio
 use super::service::{
     AcademicError, CollegeResponse, DepartmentsResponse, ProgramsResponse, Sections,MemberShip,
     StudentResponse,AcademicProfile, get_college, service_departments, service_enrollments, service_programs,
-    service_sections,service_section_membership,serive_profiles
+    service_sections,service_section_membership,serive_profiles,SubjectsResponse,service_subjects,TimetableWeeklyResponse,service_timeweekly
+    ,service_timedaily,TimetableTodayResponse
 };
 use axum::{
     Json,
@@ -11,7 +12,8 @@ use axum::{
     http::StatusCode,
 };
 use serde_json::json;
-use sqlx::PgPool;
+use sqlx::{PgPool, Result};
+use tokio::io::ReadBuf;
 
 pub async fn go_college(
     State(pool): State<PgPool>,
@@ -139,3 +141,50 @@ pub async fn go_profile(
         }
     }
 }
+
+pub async fn go_subjects(State(pool) : State<PgPool>,Path(enrollment_id) : Path<i32>) -> Result<Json<Vec<SubjectsResponse>>,StatusCode>{
+    match service_subjects(&pool, enrollment_id).await{
+        Ok(result) => Ok(Json(result)),
+        Err(AcademicError::Database(error)) => {
+            tracing::error!("Database error: {}", error);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+
+        Err(AcademicError::TaskError(error)) => {
+            tracing::error!("Task error: {}", error);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+        
+    }
+}
+
+pub async fn go_timeweek(State(pool) : State<PgPool>,Path(enrollment_id) : Path<i32>) -> Result<Json<Vec<TimetableWeeklyResponse>>,StatusCode>{
+    match service_timeweekly(&pool, enrollment_id).await{
+        Ok(result) => Ok(Json(result)),
+        Err(AcademicError::Database(error)) => {
+            tracing::error!("Database error: {}", error);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+
+        Err(AcademicError::TaskError(error)) => {
+            tracing::error!("Task error: {}", error);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
+}
+
+pub async fn go_timedaily(State(pool) : State<PgPool>,Path(enrollment_id) : Path<i32>) -> Result<Json<Vec<TimetableTodayResponse>>,StatusCode>{
+    match service_timedaily(&pool, enrollment_id).await{
+        Ok(result) => Ok(Json(result)),
+        Err(AcademicError::Database(error)) => {
+            tracing::error!("Database error: {}", error);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+
+        Err(AcademicError::TaskError(error)) => {
+            tracing::error!("Task error: {}", error);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
+}
+

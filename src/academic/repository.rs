@@ -1,6 +1,7 @@
 use sqlx::PgPool;
 use rust_decimal::Decimal;
 use uuid::Uuid;
+use chrono::NaiveTime;
 
 #[derive(sqlx::FromRow)]
 pub struct College {
@@ -67,10 +68,37 @@ pub struct Subjects{
     pub abbreviation: String,
     pub subject_code: String,
     pub credits: Decimal,
-    pub subject_type: String,
-    pub internal_marks: i16,
-    pub external_marks: i16,
+    pub subject_types: String,
+    pub internal_marks: Option<i16>,
+    pub external_marks: Option<i16>,
 }
+
+#[derive(sqlx::FromRow)]
+pub struct TimetableWeekly {
+    pub day_of_week: i16,
+    pub lecture_number: i64,
+   pub subject_name: String,
+     pub abbreviation: String,
+     pub subject_code: String,
+     pub start_time: NaiveTime,
+     pub end_time : NaiveTime,
+     pub room_number: String,
+     pub lecture_type: String,
+ }
+
+ #[derive(sqlx::FromRow)]
+ pub struct TimetableToday {
+     pub day_of_week: i16,
+     pub lecture_number: i64,
+    pub subject_name: String,
+      pub abbreviation: String,
+      pub subject_code: String,
+      pub start_time: NaiveTime,
+      pub end_time : NaiveTime,
+      pub room_number: String,
+      pub lecture_type: String,
+  }
+
 
 pub async fn colleges(pool: &PgPool) -> Result<Vec<College>, sqlx::Error> {
     let college =  sqlx::query_as::<_,College>("SELECT id,name,abbreviation,accreditation,location,category::TEXT AS category FROM colleges").fetch_all(pool).await?;
@@ -208,3 +236,90 @@ pub async fn get_academics(
     Ok(profile)
     
 }
+
+
+pub async fn get_subjects(pool:&PgPool,enrollment_id : i32) -> Result<Vec<Subjects>,sqlx::Error>{
+    let subjects = sqlx::query_as::<_,Subjects>(
+        "SELECT su.subject_name,su.abbreviation,se.subject_code,se.credits,se.subject_type::text as subject_types,se.internal_marks,se.external_marks
+        FROM student_enrollments st JOIN sections_memberships sec ON st.id = sec.student_enrollment_id JOIN sections ss ON sec.section_id = ss.id
+        JOIN semester_subjects se ON se.semester_id = ss.semester_id JOIN subjects su ON se.subject_id= su.id WHERE st.id=$1 AND sec.left_at IS NULL"
+    )
+    .bind(enrollment_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(subjects)
+}
+
+
+
+ pub async fn get_timetable_weekly(pool : &PgPool,enrollment_id : i32) -> Result<Vec<TimetableWeekly>,sqlx::Error>{
+     let schedule = sqlx::query_as::<_,TimetableWeekly>(
+         "SELECT
+             t.day_of_week,
+             sb.subject_name,
+             sb.abbreviation,
+             smb.subject_code,
+             t.start_time,
+             t.end_time,
+             t.room_number,
+             t.lecture_type::text AS lecture_type,
+             ROW_NUMBER() OVER (
+                 PARTITION BY t.section_id, t.day_of_week
+                 ORDER BY t.start_time, t.id
+             ) AS lecture_number
+         FROM student_enrollments st
+         JOIN sections_memberships stm
+             ON stm.student_enrollment_id = st.id
+         JOIN timetable t
+             ON t.section_id = stm.section_id
+         JOIN semester_subjects smb
+             ON t.semester_subject_id = smb.id
+         JOIN subjects sb
+             ON smb.subject_id = sb.id
+         WHERE st.id = $1
+             AND stm.left_at IS NULL
+         ORDER BY t.day_of_week, t.start_time, t.id"
+     )
+    .bind(enrollment_id)
+    .fetch_all(pool)
+    .await?;
+     Ok(schedule)
+ }
+ 
+ 
+  pub async fn get_timetable_daily(pool : &PgPool,enrollment_id : i32) -> Result<Vec<TimetableToday>,sqlx::Error>{
+      let schedule = sqlx::query_as::<_,TimetableToday>(
+          "SELECT
+              t.day_of_week,
+              sb.subject_name,
+              sb.abbreviation,
+              smb.subject_code,
+              t.start_time,
+              t.end_time,
+              t.room_number,
+              t.lecture_type::text AS lecture_type,
+              ROW_NUMBER() OVER (
+                  PARTITION BY t.section_id, t.day_of_week
+                  ORDER BY t.start_time, t.id
+              ) AS lecture_number
+          FROM student_enrollments st
+          JOIN sections_memberships stm
+              ON stm.student_enrollment_id = st.id
+          JOIN timetable t
+              ON t.section_id = stm.section_id
+          JOIN semester_subjects smb
+              ON t.semester_subject_id = smb.id
+          JOIN subjects sb
+              ON smb.subject_id = sb.id
+          WHERE st.id = $1
+              AND stm.left_at IS NULL
+              AND t.day_of_week = EXTRACT(
+                  ISODOW FROM NOW() AT TIME ZONE 'Asia/Kolkata'
+              )::SMALLINT
+          ORDER BY t.day_of_week, t.start_time, t.id"
+      )
+     .bind(enrollment_id)
+     .fetch_all(pool)
+     .await?;
+      Ok(schedule)
+  }
